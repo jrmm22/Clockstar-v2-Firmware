@@ -3,6 +3,7 @@
 #include "MenuItemAlt.h"
 #include "Screens/Lock/LockScreen.h"
 #include "Screens/Level.h"
+#include "Screens/orko.h"
 #include "Screens/Theremin/Theremin.h"
 #include "Screens/Settings/SettingsScreen.h"
 #include "Util/stdafx.h"
@@ -152,6 +153,7 @@ void MainMenu::onClick(){
 	std::function<void()> launcher[] = {
 			[](){ },
 			[this](){ transition([](){ return std::make_unique<Level>(); }); },
+			[this](){ transition([](){ return std::make_unique<Orko>(); }); },
 			[this](){ transition([](){ return std::make_unique<Theremin>(); }); },
 			[](){ },
 			[this](){ transition([](){ return std::make_unique<SettingsScreen>(); }); }
@@ -192,9 +194,9 @@ void MainMenu::handleInput(Input::Data& event){
 }
 
 void MainMenu::setConnAlts(){
-	auto connEl = (MenuItemAlt*) items[3];
+	auto connEl = (MenuItemAlt*) items[CONN_IDX];
 
 	const auto connAlt = phone.getPhoneType() == Phone::PhoneType::None
-						 ? ItemInfos[3].iconAltPath : ItemInfos[3].iconPath;
+						 ? ItemInfos[CONN_IDX].iconAltPath : ItemInfos[CONN_IDX].iconPath;
 	connEl->setAltParams(connAlt, ConnDesc[(int) phone.getPhoneType()]);
 }

@@ -31,9 +31,47 @@
 #include "Devices/BatteryV2.h"
 #include <Util/EfuseMeta.h>
 
+#include <cstdio>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+
 LVGL* lvgl;
 BacklightBrightness* bl;
 SleepMan* sleepMan;
+
+struct RtcSyncCtx {
+	RTC* rtc;
+	Time* time;
+};
+
+static void rtcSyncTask(void* arg) {
+	auto* ctx = static_cast<RtcSyncCtx*>(arg);
+	char line[64];
+
+	while (true) {
+		if (!fgets(line, sizeof(line), stdin)) {
+			vTaskDelay(pdMS_TO_TICKS(50));
+			continue;
+		}
+
+		int year, mon, mday, wday, hour, min, sec;
+		if (sscanf(line, "T %d %d %d %d %d %d %d",
+				   &year, &mon, &mday, &wday, &hour, &min, &sec) == 7) {
+			tm now{};
+			now.tm_year = year - 1900;
+			now.tm_mon  = mon - 1;
+			now.tm_mday = mday;
+			now.tm_wday = wday;
+			now.tm_hour = hour;
+			now.tm_min  = min;
+			now.tm_sec  = sec;
+			ctx->rtc->setTime(now);
+			ctx->time->updateFromRTC();
+			printf("RTC synced: %04d-%02d-%02d %02d:%02d:%02d\n",
+				   year, mon, mday, hour, min, sec);
+		}
+	}
+}
 
 void shutdown(){
 	lvgl->stop(0);
@@ -217,6 +255,9 @@ void init(){
 	server->start();
 	Services.set(Service::Phone, phone);
 
+	static RtcSyncCtx syncCtx{ rtc, time };
+	xTaskCreate(rtcSyncTask, "rtc_sync", 3072, &syncCtx, 2, nullptr);
+	
 	FSLVGL::loadCache();
 
 	// Load start screen here

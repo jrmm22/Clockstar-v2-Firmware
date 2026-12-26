@@ -22,6 +22,7 @@ public:
 	void setTime(tm time_tm);
 	void setTime(time_t time);
 
+	tm updateFromRTC();
 private:
 	RTC& rtc;
 
@@ -31,7 +32,6 @@ private:
 	time_t time;
 
 	void sleepyLoop() override;
-	tm updateFromRTC();
 
 	// Hide public functions
 	using Threaded::start;

@@ -18,6 +18,9 @@ public:
 	static void resetMenuIndex();
 
 private:
+
+	static constexpr int CONN_IDX = 4; 
+
 	static constexpr const char* ConnDesc[3] = {
 			"Not connected.\nUse phone to pair",
 			"Connected to\nAndroid device",
@@ -33,6 +36,7 @@ private:
 	static constexpr ItemInfo ItemInfos[] = {
 			{ "S:/menu/labels/find.bin",       "S:/menu/labels/ringing.bin",              "S:/menu/find",         "S:/menu/ring" },
 			{ "S:/menu/labels/level.bin",      nullptr,                                "S:/menu/level",        nullptr },
+			{ "S:/menu/labels/orko.bin",       nullptr,                                "S:/menu/orko",        nullptr },
 			{ "S:/menu/labels/theremin.bin",   nullptr,                                "S:/menu/theremin",     nullptr },
 			{ "S:/menu/labels/connection.bin", ConnDesc[(int) Phone::PhoneType::None], "S:/menu/disconnected", "S:/menu/connected" },
 			{ "S:/menu/labels/settings.bin",   nullptr,                                "S:/menu/settings",     nullptr },
